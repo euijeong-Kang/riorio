@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SiteFooter from '../../../components/SiteFooter';
 import ChristmasInvitation from './ChristmasInvitation';
+import ChristmasShare from './ChristmasShare';
 import { useChristmasBookingOpen } from '../../../reservation/useChristmasBookingOpen';
 import { christmas, naverReservationUrl, totalPrice } from '../event';
 import './christmas.css';
@@ -100,5 +101,5 @@ function OpeningCountdown({ english }: { english: boolean }) {
 
 export default function ChristmasPage({ english }: { english: boolean }) {
   const open = useChristmasBookingOpen();
-  return <ChristmasInvitation english={english}><div className="xmas-page"><Header english={english} /><main><Hero english={english} open={open} /><EventFacts english={english} /><CourseMenu english={english} /><WinePairing english={english} /><ReservationNotice english={english} open={open} /></main><SiteFooter english={english} /><aside className="xmas-mobile-bar" aria-label={english ? 'Reservation status' : '예약 상태'}><span><small>{english ? 'Per person' : '1인 기준'}</small><strong>{won(christmas.coursePrice)}</strong></span>{open ? <Link className="xmas-bar-status" to={english ? '/en/events/christmas-2026/reserve' : '/events/christmas-2026/reserve'}>{english ? 'Request reservation' : '예약 신청하기'}</Link> : <span className="xmas-bar-status">{english ? 'Reservations coming soon' : '예약 준비 중'}</span>}</aside></div></ChristmasInvitation>;
+  return <ChristmasInvitation english={english}><div className="xmas-page"><Header english={english} /><main><Hero english={english} open={open} /><EventFacts english={english} /><CourseMenu english={english} /><WinePairing english={english} /><ReservationNotice english={english} open={open} /></main><SiteFooter english={english} /><ChristmasShare english={english} /><aside className="xmas-mobile-bar" aria-label={english ? 'Reservation status' : '예약 상태'}><span><small>{english ? 'Per person' : '1인 기준'}</small><strong>{won(christmas.coursePrice)}</strong></span>{open ? <Link className="xmas-bar-status" to={english ? '/en/events/christmas-2026/reserve' : '/events/christmas-2026/reserve'}>{english ? 'Request reservation' : '예약 신청하기'}</Link> : <span className="xmas-bar-status">{english ? 'Reservations coming soon' : '예약 준비 중'}</span>}</aside></div></ChristmasInvitation>;
 }

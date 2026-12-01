@@ -83,6 +83,17 @@
 .xmas-footer strong { font: 700 22px Georgia, serif; letter-spacing: .1em; }
 .xmas-footer span { font-size: 14px; }
 .xmas-mobile-bar { display: none; }
+.xmas-share { display: none; }
+@media (max-width: 767px) {
+  .xmas-share { position: fixed; z-index: 11; right: 6%; bottom: calc(88px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .xmas-share-button { min-width: 56px; min-height: 56px; border: 1px solid #f4efe5; border-radius: 50%; background: #642f36; color: #fffaf2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 600; box-shadow: 0 3px 12px #29272235; cursor: pointer; }
+  .xmas-share-button:focus-visible { outline: 3px solid #292722; outline-offset: 3px; }
+  .xmas-share-bounce { animation: xmas-share-bounce 800ms ease-in-out; }
+  .xmas-share-message { max-width: min(270px, 80vw); padding: 10px 12px; border: 1px solid #642f36; background: #f4efe5; color: #292722; font-size: 13px; }
+  .xmas-share-message input { display: block; width: 100%; margin-top: 6px; padding: 6px; color: #292722; background: white; border: 1px solid #642f36; }
+}
+@keyframes xmas-share-bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-9px); } 55% { transform: translateY(0); } 75% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .xmas-share-bounce { animation: none; } }
 @media (max-width: 700px) {
   .xmas-page { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
   .xmas-header { min-height: 72px; padding: 16px 5%; gap: 12px; }
