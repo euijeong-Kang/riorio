@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import StaffRoster from './StaffRoster';
 import { AlertTriangle, ArrowLeft, CheckCircle2, FileSpreadsheet, LogOut, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { parseScheduleWorkbook, type EndRule, type ParsedWorkbook } from './excelParser';
@@ -77,6 +78,7 @@ export default function ScheduleAdminPage() {
       <header className="flex items-center justify-between gap-4"><div><p className="text-[12px] font-bold tracking-[0.16em] text-[#9A8350]">RIORIO MANAGER</p><h1 className="mt-1 text-[28px] font-extrabold tracking-[-0.04em] text-[#0C2A23]">근무표 일괄 검토 및 게시</h1></div><div className="flex items-center gap-2"><Link to="/schedule" className="flex min-h-12 items-center gap-2 rounded-2xl border border-[#DDE2DF] bg-white px-4 text-[14px] font-bold"><ArrowLeft className="h-4 w-4" />직원 화면</Link>{isSupabaseScheduleConfigured && <button type="button" aria-label="관리자 로그아웃" onClick={() => signOutScheduleAdmin().finally(() => setAuthenticated(false))} className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#DDE2DF] bg-white"><LogOut className="h-5 w-5" /></button>}</div></header>
       <div className="mt-7 rounded-[20px] border border-[#E1D7B8] bg-[#FFFDF6] px-5 py-4 text-[14px] leading-6 text-[#665A3D]">{isSupabaseScheduleConfigured ? '게시한 일정은 Supabase에 저장되어 모든 직원 기기에 반영됩니다.' : 'Supabase 공개 키가 없어 로컬 검토 모드로 실행 중입니다. 게시 내용은 이 브라우저에만 반영됩니다.'}</div>
 
+      {isSupabaseScheduleConfigured && <StaffRoster />}
       <section className="mt-5 rounded-[24px] bg-white p-5 sm:p-7">
         <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EDF4F1] text-[#0C2A23]"><FileSpreadsheet /></div><div><h2 className="text-[21px] font-bold">1. 주간 엑셀 파일 선택</h2><p className="mt-1 text-[14px] text-[#6B7470]">여러 개의 .xlsx 파일을 한 번에 선택할 수 있어요</p></div></div>
         <label className="mt-5 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-[20px] border-2 border-dashed border-[#C9D0CC] bg-[#FAFBFA] px-4 text-center focus-within:outline focus-within:outline-3 focus-within:outline-[#CBB676]"><Upload className="h-6 w-6 text-[#0C2A23]" /><span className="mt-2 text-[15px] font-bold">{files.length ? `${files.length}개 파일 선택됨` : '파일을 눌러 선택하세요'}</span><input type="file" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={(event) => { setFiles([...event.target.files ?? []]); setResults([]); setPublished(false); }} /></label>
