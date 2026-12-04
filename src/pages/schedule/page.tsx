@@ -117,6 +117,7 @@ function ScheduleRow({ date, shifts, today, status }: { date: string; shifts: Sh
 }
 
 export default function SchedulePage() {
+  const [activeEmployees, setActiveEmployees] = useState<PublishedSchedule['employees']>([]);
   const [nicknames, setNicknames] = useState<Record<string, string>>({});
   const [profileEmojis, setProfileEmojis] = useState<Record<string, string>>({});
   const [profileAvatars, setProfileAvatars] = useState<Record<string, string>>({});
@@ -150,7 +151,7 @@ export default function SchedulePage() {
   const now = import.meta.env.DEV ? new Date(scenarioConfig.now) : currentTime;
   const todayKey = toKstDateKey(now);
   const schedule = publishedSchedules.find((item) => item.week.id === activeWeekId) ?? publishedSchedules[0] ?? sampleSchedule;
-  const employees = schedule.employees;
+  const employees = isSupabaseScheduleConfigured ? activeEmployees : schedule.employees;
   const weekDates = useMemo(() => [...new Set(schedule.dateStatuses.map((item) => item.date))].sort(), [schedule.dateStatuses]);
   const shifts = useMemo(() => getScenarioShifts(schedule.shifts, scenario), [schedule.shifts, scenario]);
   const selected = employees.find((employee) => employee.id === selectedId);
@@ -194,6 +195,7 @@ export default function SchedulePage() {
 
   useEffect(() => {
     loadSharedScheduleProfiles().then((profiles) => {
+      setActiveEmployees(profiles.map(profile => ({ id: profile.employeeId, displayName: profile.originalName })));
       setNicknames(Object.fromEntries(profiles.filter((item) => item.nickname).map((item) => [item.employeeId, item.nickname!])))
       setProfileEmojis(Object.fromEntries(profiles.map((item) => [item.employeeId, item.emoji])));
       setProfileAvatars(Object.fromEntries(profiles.filter((item) => item.avatarUrl).map((item) => [item.employeeId, item.avatarUrl!])));
@@ -451,7 +453,7 @@ export default function SchedulePage() {
                 <section className="mt-5 overflow-hidden rounded-[24px] bg-[#0C2A23] p-6 text-white shadow-[0_14px_34px_rgba(12,42,35,0.18)]" aria-labelledby="today-title">
                   <div className="flex items-center gap-2 text-[#D8C78F]"><Sparkles className="h-4 w-4" aria-hidden="true" /><p className="text-[13px] font-bold">{formatDate(todayKey)}</p></div>
                   <h3 id="today-title" className="mt-4 text-[18px] font-bold text-white/75">
-                    {activeWindow ? '오늘 예정된 근무 시간' : beforeTodayShift ? '오늘 출근' : todayEnded ? '오늘 예정 근무 종료' : '오늘은 근무가 없어요'}
+                    {!schedule.dateStatuses.some(item => item.employeeId === selectedId && item.date === todayKey) ? '오늘 일정은 아직 게시되지 않았어요' : activeWindow ? '오늘 예정된 근무 시간' : beforeTodayShift ? '오늘 출근' : todayEnded ? '오늘 예정 근무 종료' : '오늘은 근무가 없어요'}
                   </h3>
                   {activeWindow && <p className="mt-1 text-[34px] font-black tracking-[-0.04em]">{activeWindow.start}–{activeWindow.end}</p>}
                   {beforeTodayShift && <p className="mt-1 text-[34px] font-black tracking-[-0.04em]">{beforeTodayShift.start}</p>}
@@ -475,7 +477,7 @@ export default function SchedulePage() {
                 <section className="mt-9" aria-labelledby="weekly-list-title">
                   <div className="mb-4 flex items-end justify-between"><div><p className="text-[14px] font-semibold text-[#6B7470]">월요일부터 일요일까지</p><h3 id="weekly-list-title" className="mt-1 text-[22px] font-extrabold">주간 일정</h3></div><span className="text-[12px] font-semibold text-[#7E8782]">24시간제</span></div>
                   <ul className="space-y-3">
-                    {weekDates.map((date) => <ScheduleRow key={date} date={date} shifts={personalShifts.filter((shift) => shift.date === date)} today={date === todayKey} status={schedule.dateStatuses.find((item) => item.date === date && item.employeeId === selectedId)?.status} />)}
+                    {weekDates.map((date) => <ScheduleRow key={date} date={date} shifts={personalShifts.filter((shift) => shift.date === date)} today={date === todayKey} status={schedule.dateStatuses.find((item) => item.date === date && item.employeeId === selectedId)?.status ?? 'unpublished'} />)}
                   </ul>
                 </section>
 

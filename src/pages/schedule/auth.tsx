@@ -18,15 +18,14 @@ export default function ScheduleAuthPage() {
   const selected = employees.find((employee) => employee.id === employeeId);
 
   useEffect(() => {
-    Promise.all([loadScheduleCollection(), loadSharedScheduleProfiles()]).then(([weeks, profiles]) => {
-      const byId = new Map((weeks.at(-1)?.employees ?? []).map((employee) => [employee.id, employee]));
-      for (const profile of profiles) {
-        byId.set(profile.employeeId, { id: profile.employeeId, displayName: profile.originalName });
-      }
-      const list = [...byId.values()].sort((a, b) => a.displayName.localeCompare(b.displayName, 'ko'));
+    const roster = isSupabaseScheduleConfigured
+      ? loadSharedScheduleProfiles().then(profiles => profiles.map(profile => ({ id: profile.employeeId, displayName: profile.originalName })))
+      : loadScheduleCollection().then(weeks => weeks.at(-1)?.employees ?? []);
+    roster.then(employees => {
+      const list = [...employees].sort((a, b) => a.displayName.localeCompare(b.displayName, 'ko'));
       setEmployees(list);
       setEmployeeId(list[0]?.id ?? '');
-    });
+    }).catch(() => setError('직원 목록을 불러오지 못했어요. 새로고침해 주세요.'));
   }, []);
   useEffect(() => { if (isSupabaseScheduleConfigured) getEmployeeSession().then((session) => { if (session) navigate('/schedule', { replace: true }); }); }, [navigate]);
 
