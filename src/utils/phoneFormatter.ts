@@ -9,16 +9,11 @@ export function formatPhoneNumber(phone: string | null | undefined): string {
   // 숫자만 추출
   const numbers = phone.replace(/[^\d]/g, '');
   
-  // 11자리 이하로 제한
-  const limited = numbers.slice(0, 11);
-  
-  // 길이에 따라 포맷팅
-  if (limited.length <= 3) {
-    return limited;
-  } else if (limited.length <= 7) {
-    return `${limited.slice(0, 3)}-${limited.slice(3)}`;
-  } else {
-    return `${limited.slice(0, 3)}-${limited.slice(3, 7)}-${limited.slice(7)}`;
-  }
+  if (numbers.length > 11) return phone;
+  const areaLength = numbers.startsWith('02') ? 2 : 3;
+  if (numbers.length <= areaLength) return numbers;
+  if (numbers.length <= areaLength + 4) return `${numbers.slice(0, areaLength)}-${numbers.slice(areaLength)}`;
+  const lastStart = numbers.length > areaLength + 7 ? numbers.length - 4 : areaLength + 3;
+  return `${numbers.slice(0, areaLength)}-${numbers.slice(areaLength, lastStart)}-${numbers.slice(lastStart)}`;
 }
 

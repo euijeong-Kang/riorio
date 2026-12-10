@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatPhoneNumber } from '../../utils/phoneFormatter';
 import { supabase } from '../../lib/supabase';
 import type { ChristmasReservation } from '../../reservation/christmas-admin-api.mjs';
 
@@ -15,7 +16,7 @@ export function ChristmasReservationEdit({ row, onSaved }: { row: ChristmasReser
   const [guests, setGuests] = useState(row.guests);
   const [pairing, setPairing] = useState(row.pairing_guests);
   const [name, setName] = useState(row.name);
-  const [phone, setPhone] = useState(row.phone);
+  const [phone, setPhone] = useState(formatPhoneNumber(row.phone));
   const [reason, setReason] = useState('');
 
   async function showHistory() {
@@ -50,12 +51,12 @@ export function ChristmasReservationEdit({ row, onSaved }: { row: ChristmasReser
       <label>인원<select className="block w-full border p-2" value={guests} onChange={event => setGuests(Number(event.target.value))}>{[2, 3, 4].map(value => <option key={value} value={value}>{value}명</option>)}</select></label>
       <label>페어링 인원<input className="block w-full border p-2" type="number" min="0" max={guests} required value={pairing} onChange={event => setPairing(Number(event.target.value))} /></label>
       <label>예약자 이름<input className="block w-full border p-2" maxLength={80} required value={name} onChange={event => setName(event.target.value)} /></label>
-      <label>전화번호<input className="block w-full border p-2" type="tel" required value={phone} onChange={event => setPhone(event.target.value)} /></label>
+      <label>전화번호<input className="block w-full border p-2" type="tel" required value={phone} onChange={event => setPhone(event.target.value)} onBlur={event => setPhone(formatPhoneNumber(event.target.value))} /></label>
       <label className="sm:col-span-2">변경 사유<input className="block w-full border p-2" maxLength={300} required value={reason} onChange={event => setReason(event.target.value)} /></label>
       <p className="sm:col-span-2">인원 변경 시 예약금 차액 및 고객 안내는 별도로 확인해 주세요.</p>
       <button className="min-h-11 rounded-lg bg-[#642f36] px-4 font-semibold text-white hover:bg-[#4d2229] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#642f36] disabled:opacity-40" disabled={busy}>변경 저장</button>
     </form>}
     {message && <p role="status" className="mt-2 text-gray-800">{message}</p>}
-    {history !== null && <div className="mt-3 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">{history.length === 0 ? '기록된 이력이 없습니다.' : history.map((entry, index) => <div key={`${entry.created_at}-${index}`} className="border-b border-gray-200 pb-3 last:border-0 last:pb-0"><p className="font-semibold text-gray-900">{entry.action === 'edited' ? '예약 수정' : entry.action === 'confirmed' ? '예약 확정' : '예약 취소'} <span className="font-normal text-gray-600">· {new Date(entry.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</span></p><p className="mt-1 break-all text-xs text-gray-600">관리자 ID: {entry.actor_id}</p>{entry.reason && <p className="mt-2">사유: {entry.reason}</p>}{entry.before_values && entry.after_values && Object.keys(fieldLabels).filter(field => entry.before_values?.[field] !== entry.after_values?.[field]).map(field => <p key={field} className="mt-1 break-words"><span className="font-semibold">{fieldLabels[field]}</span> {String(entry.before_values?.[field] ?? '—')} → {String(entry.after_values?.[field] ?? '—')}</p>)}</div>)}</div>}
+    {history !== null && <div className="mt-3 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">{history.length === 0 ? '기록된 이력이 없습니다.' : history.map((entry, index) => <div key={`${entry.created_at}-${index}`} className="border-b border-gray-200 pb-3 last:border-0 last:pb-0"><p className="font-semibold text-gray-900">{entry.action === 'edited' ? '예약 수정' : entry.action === 'confirmed' ? '예약 확정' : '예약 취소'} <span className="font-normal text-gray-600">· {new Date(entry.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</span></p><p className="mt-1 break-all text-xs text-gray-600">관리자 ID: {entry.actor_id}</p>{entry.reason && <p className="mt-2">사유: {entry.reason}</p>}{entry.before_values && entry.after_values && Object.keys(fieldLabels).filter(field => entry.before_values?.[field] !== entry.after_values?.[field]).map(field => <p key={field} className="mt-1 break-words"><span className="font-semibold">{fieldLabels[field]}</span> {field === 'phone' ? formatPhoneNumber(String(entry.before_values?.[field] ?? '')) : String(entry.before_values?.[field] ?? '—')} → {field === 'phone' ? formatPhoneNumber(String(entry.after_values?.[field] ?? '')) : String(entry.after_values?.[field] ?? '—')}</p>)}</div>)}</div>}
   </div>;
 }

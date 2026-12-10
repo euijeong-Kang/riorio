@@ -1,3 +1,4 @@
+import { formatPhoneNumber } from '../../utils/phoneFormatter';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
@@ -19,5 +20,5 @@ export function ChristmasWaitlist() {
     await load();
   };
   useEffect(() => { void load(); }, []);
-  return <section className="mt-5 rounded-xl border border-gray-200 bg-white p-5"><div className="flex items-center justify-between"><h2 className="text-lg font-bold">2026 대기열</h2><button type="button" onClick={() => void load()} className="underline">새로고침</button></div>{error && <p role="alert">{error}</p>}{!error && entries.length === 0 ? <p className="mt-3 text-gray-600">대기 신청이 없습니다.</p> : entries.map((entry) => <article key={entry.id} className="border-t py-3"><p className="font-semibold">{entry.reservation_date} {entry.reservation_time.slice(0, 5)} · {entry.position}번 · {entry.guests}명</p><p>{entry.name} · {entry.phone} · {entry.status === 'waiting' ? '대기 중' : entry.status === 'contacted' ? '연락 완료' : '취소'}</p>{entry.status === 'waiting' && <div className="mt-2 flex gap-4"><button type="button" onClick={() => void update(entry, 'contacted')} className="underline">직접 연락 완료</button><button type="button" onClick={() => void update(entry, 'cancelled')} className="underline">대기 취소</button></div>}</article>)}</section>;
+  return <section className="mt-5 rounded-xl border border-gray-200 bg-white p-5"><div className="flex items-center justify-between"><h2 className="text-lg font-bold">2026 대기열</h2><button type="button" onClick={() => void load()} className="underline">새로고침</button></div>{error && <p role="alert">{error}</p>}{!error && entries.length === 0 ? <p className="mt-3 text-gray-600">대기 신청이 없습니다.</p> : entries.map((entry) => <article key={entry.id} className="border-t py-3"><p className="font-semibold">{entry.reservation_date} {entry.reservation_time.slice(0, 5)} · {entry.position}번 · {entry.guests}명</p><p>{entry.name} · {formatPhoneNumber(entry.phone)} · {entry.status === 'waiting' ? '대기 중' : entry.status === 'contacted' ? '연락 완료' : '취소'}</p>{entry.status === 'waiting' && <div className="mt-2 flex gap-4"><button type="button" onClick={() => void update(entry, 'contacted')} className="underline">직접 연락 완료</button><button type="button" onClick={() => void update(entry, 'cancelled')} className="underline">대기 취소</button></div>}</article>)}</section>;
 }
