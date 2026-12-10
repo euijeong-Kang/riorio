@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { formatPhoneNumber } from '../utils/phoneFormatter';
 import { christmas } from '../pages/public/event';
 import { supabase } from '../lib/supabase';
 import { ChristmasWaitlistForm } from './ChristmasWaitlistForm';
@@ -120,7 +121,7 @@ export function ChristmasReservationForm({ english = false, previewOnly = false,
     <p>{text('페어링 외에도 매장에서 준비된 음료와 주류를 추가 주문하실 수 있습니다.', 'Additional drinks and alcoholic beverages are available at the restaurant.')}</p></section>
     <section className="christmas-reservation-section"><p>03 · YOUR DETAILS</p><h2>{text('예약 안내를 받으실 분', 'Your contact details')}</h2>
     <label>{text('예약자 이름', 'Guest name')}<input required maxLength={80} value={name} autoComplete="name" onChange={(event) => setName(event.target.value)} /></label>
-    <label>{text('연락처', 'Phone number')}<input required type="tel" maxLength={32} value={phone} autoComplete="tel" onChange={(event) => setPhone(event.target.value)} /></label>
+    <label>{text('연락처', 'Phone number')}<input required type="tel" maxLength={32} value={phone} autoComplete="tel" onChange={(event) => setPhone(event.target.value)} onBlur={(event) => setPhone(formatPhoneNumber(event.target.value))} /></label>
     </section></div><aside className="christmas-reservation-summary"><p>YOUR CHRISTMAS TABLE</p><h2>{text('준비할 내용을 확인해주세요.', 'Review your selection.')}</h2><dl><div><dt>{text('날짜와 회차', 'Date and seating')}</dt><dd>{date || '—'} {time}</dd></div><div><dt>{text('이용 시간', 'Dining time')}</dt><dd>{text('100분', '100 minutes')}</dd></div><div><dt>{text('방문 인원', 'Guests')}</dt><dd>{guests}</dd></div><div><dt>{text('페어링 선택', 'Wine pairing')}</dt><dd>{pairingGuests}</dd></div><div><dt>{text('총 식사 금액', 'Dining total')}</dt><dd>₩{total.toLocaleString('ko-KR')}</dd></div><div><dt>{text('예약금', 'Deposit')}</dt><dd>₩{deposit.toLocaleString('ko-KR')}</dd></div><div><dt>{text('잔여 금액', 'Remaining amount')}</dt><dd>₩{(total - deposit).toLocaleString('ko-KR')}</dd></div></dl>
     <p>{text('신청 후 2시간 이내 예약금을 입금해 주세요. 잔액은 매장에서 결제합니다.', 'Transfer the deposit within 2 hours of your request. The balance is paid at the restaurant.')}</p>
     <p>{text('3일 전까지 취소 시 전액 환불하며, 세부 기준은 추가 안내합니다.', 'Cancellations up to three days before receive a full refund; further details will be provided.')}</p>
