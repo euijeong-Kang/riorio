@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 import type { ChristmasReservation } from '../../reservation/christmas-admin-api.mjs';
 
 type HistoryEntry = { action: string; actor_id: string; created_at: string; before_values: Record<string, unknown> | null; after_values: Record<string, unknown> | null; reason: string | null };
+const fieldLabels: Record<string, string> = { date: '날짜', time: '시각', guests: '인원', pairing_guests: '페어링', name: '예약자', phone: '전화번호' };
 
 export function ChristmasReservationEdit({ row, onSaved }: { row: ChristmasReservation; onSaved: () => Promise<void> }) {
   const [editing, setEditing] = useState(false);
@@ -41,9 +42,9 @@ export function ChristmasReservationEdit({ row, onSaved }: { row: ChristmasReser
   }
 
   return <div className="mt-3 text-sm">
-    {row.status !== 'cancelled' && <button type="button" className="mr-4 underline" disabled={busy} onClick={() => setEditing(!editing)}>{editing ? '수정 닫기' : '예약 수정'}</button>}
-    <button type="button" className="underline" disabled={busy} onClick={() => history === null ? void showHistory() : setHistory(null)}>{history === null ? '변경 이력' : '이력 닫기'}</button>
-    {editing && <form onSubmit={save} className="mt-3 grid gap-3 rounded border p-3 sm:grid-cols-2">
+    <div className="flex flex-wrap gap-2">{row.status !== 'cancelled' && <button type="button" className="min-h-10 rounded-lg bg-[#642f36] px-4 font-semibold text-white hover:bg-[#4d2229] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#642f36] disabled:opacity-40" disabled={busy} aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? '수정 닫기' : '예약 수정'}</button>}
+    <button type="button" className="min-h-10 rounded-lg border border-gray-300 bg-white px-4 font-semibold text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-40" disabled={busy} aria-expanded={history !== null} onClick={() => history === null ? void showHistory() : setHistory(null)}>{history === null ? '변경 이력' : '이력 닫기'}</button></div>
+    {editing && <form onSubmit={save} className="mt-3 grid gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:grid-cols-2">
       <label>날짜<select className="block w-full border p-2" value={date} onChange={event => setDate(event.target.value)}><option value="2026-12-24">12월 24일</option><option value="2026-12-25">12월 25일</option></select></label>
       <label>시각<select className="block w-full border p-2" value={time} onChange={event => setTime(event.target.value)}>{['11:00', '13:00', '17:00', '19:00'].map(value => <option key={value}>{value}</option>)}</select></label>
       <label>인원<select className="block w-full border p-2" value={guests} onChange={event => setGuests(Number(event.target.value))}>{[2, 3, 4].map(value => <option key={value} value={value}>{value}명</option>)}</select></label>
@@ -52,9 +53,9 @@ export function ChristmasReservationEdit({ row, onSaved }: { row: ChristmasReser
       <label>전화번호<input className="block w-full border p-2" type="tel" required value={phone} onChange={event => setPhone(event.target.value)} /></label>
       <label className="sm:col-span-2">변경 사유<input className="block w-full border p-2" maxLength={300} required value={reason} onChange={event => setReason(event.target.value)} /></label>
       <p className="sm:col-span-2">인원 변경 시 예약금 차액 및 고객 안내는 별도로 확인해 주세요.</p>
-      <button className="rounded bg-gray-800 p-2 text-white" disabled={busy}>변경 저장</button>
+      <button className="min-h-11 rounded-lg bg-[#642f36] px-4 font-semibold text-white hover:bg-[#4d2229] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#642f36] disabled:opacity-40" disabled={busy}>변경 저장</button>
     </form>}
     {message && <p role="status" className="mt-2 text-gray-800">{message}</p>}
-    {history !== null && <div className="mt-3 space-y-3 rounded border p-3">{history.length === 0 ? '기록된 이력이 없습니다.' : history.map((entry, index) => <div key={`${entry.created_at}-${index}`}><p>{new Date(entry.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} · {entry.action === 'edited' ? '예약 수정' : entry.action === 'confirmed' ? '예약 확정' : '예약 취소'}</p><p>관리자 ID: {entry.actor_id}</p>{entry.reason && <p>사유: {entry.reason}</p>}{entry.before_values && <p className="break-all">변경 전: {JSON.stringify(entry.before_values)}</p>}{entry.after_values && <p className="break-all">변경 후: {JSON.stringify(entry.after_values)}</p>}</div>)}</div>}
+    {history !== null && <div className="mt-3 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">{history.length === 0 ? '기록된 이력이 없습니다.' : history.map((entry, index) => <div key={`${entry.created_at}-${index}`} className="border-b border-gray-200 pb-3 last:border-0 last:pb-0"><p className="font-semibold text-gray-900">{entry.action === 'edited' ? '예약 수정' : entry.action === 'confirmed' ? '예약 확정' : '예약 취소'} <span className="font-normal text-gray-600">· {new Date(entry.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</span></p><p className="mt-1 break-all text-xs text-gray-600">관리자 ID: {entry.actor_id}</p>{entry.reason && <p className="mt-2">사유: {entry.reason}</p>}{entry.before_values && entry.after_values && Object.keys(fieldLabels).filter(field => entry.before_values?.[field] !== entry.after_values?.[field]).map(field => <p key={field} className="mt-1 break-words"><span className="font-semibold">{fieldLabels[field]}</span> {String(entry.before_values?.[field] ?? '—')} → {String(entry.after_values?.[field] ?? '—')}</p>)}</div>)}</div>}
   </div>;
 }
